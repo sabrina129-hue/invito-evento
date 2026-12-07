@@ -310,12 +310,16 @@ PHOTO_UPLOAD_SECRET="stessa-password-usata-nello-script"
 Per l'invito attuale il webhook Apps Script e:
 
 ```text
-https://script.google.com/macros/s/AKfycbyt73vWK3Gxq4ovr5U5LjV8uAt7zt0f2gNMyUTkTuHg3_P6JbvuXRW6BuvxyRqb3ITVFw/exec
+https://script.google.com/macros/s/AKfycbyf--wAJAdAC3aFP8xArva7raG1TQpFUaBf1Unh3fMPVKdkwl3gQL1BJ3Eg3YSHqDP36A/exec
 ```
 
 `PHOTO_UPLOAD_SECRET` deve essere uguale al valore della costante `SECRET` nello script Google.
 
+La Web App deve essere distribuita come proprietario e accessibile a chiunque: la chiamata arriva dal server Vercel e lo script la protegge verificando `PHOTO_UPLOAD_SECRET`. Se `/api/photos` riceve HTML invece di JSON, controlla che l'URL termini con `/exec`, aggiorna la distribuzione Apps Script e verifica che la risposta sia JSON.
+
 Per abilitare anche la galleria `/#/foto/galleria`, lo script Google deve supportare tre azioni: upload, lista e lettura foto. Puoi usare questo schema come Web App Apps Script, sostituendo `FOLDER_ID` e `SECRET`:
+
+La data `photos.availableFrom` in `src/data/event.js` blocca la pagina e le API di lettura e caricamento fino all'orario configurato.
 
 ```js
 const FOLDER_ID = "ID_CARTELLA_DRIVE";

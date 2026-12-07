@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isPhotoAccessClosed } from "../lib/photoAccess.js";
 
 const getAvailableAt = value => {
   const timestamp = Date.parse(value || "");
@@ -8,7 +9,7 @@ const getAvailableAt = value => {
 export const usePhotoAccess = availableFrom => {
   const availableAt = getAvailableAt(availableFrom);
   const [now, setNow] = useState(() => Date.now());
-  const isLocked = Boolean(availableAt && now < availableAt.getTime());
+  const isLocked = isPhotoAccessClosed(availableFrom, now);
 
   useEffect(() => {
     if (!isLocked || !availableAt) return undefined;

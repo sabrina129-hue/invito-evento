@@ -1,4 +1,6 @@
 import { getServerEnv } from "../lib/serverEnv.js";
+import { event } from "../src/data/event.js";
+import { isPhotoAccessClosed } from "../src/lib/photoAccess.js";
 
 export const config = {
   api: {
@@ -76,6 +78,12 @@ const readWebhookPayload = async response => {
   try {
     return JSON.parse(text);
   } catch {
+    if (/^\s*(?:<!doctype\s+html|<html\b)/i.test(text)) {
+      throw new Error(
+        `Il webhook Google ha restituito una pagina HTML (HTTP ${response.status}) invece di JSON. Verifica che la Web App Apps Script sia pubblicata con accesso per chiunque e che PHOTO_UPLOAD_WEBHOOK_URL punti alla versione aggiornata.`
+      );
+    }
+
     throw new Error(extractWebhookError(text));
   }
 };
@@ -142,6 +150,13 @@ const normalizePhotoList = photos => photos
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (isPhotoAccessClosed(event.photos?.availableFrom)) {
+    return res.status(403).json({
+      error: event.photos.lockedTitle || "Pagina foto non ancora disponibile",
+      details: event.photos.lockedMessage || "La pagina foto non e ancora disponibile.",
+    });
   }
 
   const webhookUrl = getServerEnv("PHOTO_UPLOAD_WEBHOOK_URL");
