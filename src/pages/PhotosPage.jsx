@@ -300,7 +300,7 @@ export default function PhotosPage({ config }) {
       setStatus("camera");
     } catch {
       setStatus("camera-error");
-      setMessage(labels.cameraErrorMessage);
+      setMessage("cameraErrorMessage");
     }
   };
 
@@ -337,7 +337,7 @@ export default function PhotosPage({ config }) {
       setStatus("ready");
     } catch (error) {
       setStatus("camera");
-      setMessage(language === "pl" ? labels.cameraErrorMessage : error.message || labels.cameraErrorMessage);
+      setMessage("cameraErrorMessage");
     }
   };
 
@@ -392,7 +392,7 @@ export default function PhotosPage({ config }) {
       setStatus("ready");
     } catch (error) {
       setStatus("error");
-      setMessage(error.message || labels.errorMessage);
+      setMessage(error.message === labels.unsupportedUploadMessage ? "unsupportedUploadMessage" : "errorMessage");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -436,7 +436,7 @@ export default function PhotosPage({ config }) {
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(language === "pl" ? labels.errorMessage : payload.error || labels.errorMessage);
+        throw new Error("errorMessage");
       }
 
       if (photo.previewUrl) {
@@ -446,7 +446,7 @@ export default function PhotosPage({ config }) {
         fileInputRef.current.value = "";
       }
       setPhoto(null);
-      setMessage(labels.successMessage);
+      setMessage("successMessage");
       if (photo.photoType === "instant") {
         await startCamera({ keepMessage: true });
       } else {
@@ -455,7 +455,7 @@ export default function PhotosPage({ config }) {
       }
     } catch (error) {
       setStatus("error");
-      setMessage(language === "pl" ? labels.errorMessage : error.message || labels.errorMessage);
+      setMessage("errorMessage");
     }
   };
 
@@ -481,7 +481,8 @@ export default function PhotosPage({ config }) {
   const isBusy = status === "opening" || status === "preparing" || status === "sending";
   const showCamera = status === "opening" || status === "camera" || status === "preparing";
   const showNameField = status !== "success";
-  const errorPanelMessage = status === "camera-error" ? labels.cameraErrorMessage : message;
+  const localizedMessage = message ? labels[message] || message : "";
+  const errorPanelMessage = status === "camera-error" ? labels.cameraErrorMessage : localizedMessage;
   const isDeviceUpload = photo?.photoType === "upload";
 
   return (
@@ -556,7 +557,7 @@ export default function PhotosPage({ config }) {
             {message && (
               <p className="photos-status is-success">
                 <CheckCircle size={18} aria-hidden="true" />
-                {message}
+                {localizedMessage}
               </p>
             )}
             <button type="button" onClick={() => startCamera()}>
@@ -588,7 +589,7 @@ export default function PhotosPage({ config }) {
             {message && status === "camera" && (
               <p className="photos-status is-success">
                 <CheckCircle size={18} aria-hidden="true" />
-                {message}
+                {localizedMessage}
               </p>
             )}
             <div className="photos-camera-actions">
