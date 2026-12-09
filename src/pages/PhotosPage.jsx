@@ -81,6 +81,13 @@ const formatShotTime = value => new Intl.DateTimeFormat("it-IT", {
   minute: "2-digit",
 }).format(value);
 
+const formatShotDate = (value, language) => new Intl.DateTimeFormat(language === "pl" ? "pl-PL" : "it-IT", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Rome",
+}).format(value);
+
 const drawWeddingFrame = ({ context, width, height, title, date, time }) => {
   const shortSide = Math.min(width, height);
   const horizontalBand = Math.max(78, Math.round(shortSide * 0.14));
@@ -224,7 +231,7 @@ export default function PhotosPage({ config }) {
   const labels = getPhotoLabels(config, language);
   const countdownEvent = getCountdownEvent(config.availableFrom, language);
   const frameTitle = config.frameTitle || labels.frameTitle;
-  const frameDate = config.frameDate || labels.frameDate;
+  const frameDate = formatShotDate(new Date(), language);
   const photoAccess = usePhotoAccess(config.availableFrom);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -233,10 +240,24 @@ export default function PhotosPage({ config }) {
   const [photo, setPhoto] = useState(null);
   const [status, setStatus] = useState("permission");
   const [message, setMessage] = useState("");
-  const [guestName, setGuestName] = useState("");
+  const [guestName, setGuestName] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("invito-photo-guest-name") || "";
+    } catch {
+      return "";
+    }
+  });
   const [nameError, setNameError] = useState("");
   const [facingMode, setFacingMode] = useState("environment");
   const uploadEndpoint = config.uploadEndpoint || DEFAULT_PHOTO_ENDPOINT;
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem("invito-photo-guest-name", guestName);
+    } catch {
+      // The name remains available in component state if session storage is disabled.
+    }
+  }, [guestName]);
 
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -298,7 +319,7 @@ export default function PhotosPage({ config }) {
       const shotTime = new Date();
       const blob = await captureFrame(videoRef.current, {
         title: frameTitle,
-        date: frameDate,
+        date: formatShotDate(shotTime, language),
         time: formatShotTime(shotTime),
       }, {
         mirrorSource: facingMode === "user",
